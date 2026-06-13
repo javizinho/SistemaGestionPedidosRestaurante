@@ -32,7 +32,7 @@ class InputValidator:
             elif texto.replace(" ", "").isalpha():
                 return texto
             else:
-                print("Error: solo se permiten letras.")
+                print("Error: solo letras.")
 
     def leer_telefono(self, mensaje):
         while True:
@@ -186,7 +186,6 @@ class Restaurante:
         self.mostrar_clientes()
 
         id_cliente = self.validador.leer_entero_min("\nID Cliente: ", 1)
-
         cliente = self.buscar_cliente(id_cliente)
 
         if cliente is None:
@@ -221,6 +220,12 @@ class Restaurante:
             pedido.agregar_producto(producto, cantidad)
             print("Producto agregado.")
 
+        # MEJORA IMPLEMENTADA
+        if len(pedido.lineas) == 0:
+            print("No se agregaron productos. Pedido cancelado.")
+            self.pedidos.remove(pedido)
+            return
+
         pedido.mostrar()
 
     def mostrar_menu(self):
@@ -247,7 +252,6 @@ class Restaurante:
             return
 
         id_pedido = self.validador.leer_entero_min("ID Pedido: ", 1)
-
         pedido = self.buscar_pedido(id_pedido)
 
         if pedido is None:
