@@ -1,3 +1,49 @@
+class InputValidator:
+
+    def leer_entero(self, mensaje):
+        while True:
+            dato = input(mensaje)
+
+            if dato.isdigit():
+                return int(dato)
+            else:
+                print("Error: ingrese solo numeros.")
+
+    def leer_entero_min(self, mensaje, minimo):
+        while True:
+            dato = input(mensaje)
+
+            if dato.isdigit():
+                numero = int(dato)
+
+                if numero >= minimo:
+                    return numero
+                else:
+                    print(f"Error: debe ser >= {minimo}")
+            else:
+                print("Error: ingrese solo numeros.")
+
+    def leer_texto(self, mensaje):
+        while True:
+            texto = input(mensaje)
+
+            if texto.strip() == "":
+                print("Error: no puede estar vacio.")
+            elif texto.replace(" ", "").isalpha():
+                return texto
+            else:
+                print("Error: solo se permiten letras.")
+
+    def leer_telefono(self, mensaje):
+        while True:
+            telefono = input(mensaje)
+
+            if telefono.isdigit():
+                return telefono
+            else:
+                print("Error: telefono solo numeros.")
+
+
 class Producto:
     def __init__(self, id, nombre, precio, categoria):
         self.id = id
@@ -69,6 +115,8 @@ class Restaurante:
         self.next_cliente_id = 1
         self.next_pedido_id = 1
 
+        self.validador = InputValidator()
+
         self.cargar_menu()
 
     def cargar_menu(self):
@@ -119,14 +167,13 @@ class Restaurante:
     def registrar_cliente(self):
         self.separador("REGISTRAR CLIENTE")
 
-        nombre = input("Nombre: ")
-        telefono = input("Telefono: ")
+        nombre = self.validador.leer_texto("Nombre: ")
+        telefono = self.validador.leer_telefono("Telefono: ")
 
         cliente = Cliente(self.next_cliente_id, nombre, telefono)
         self.clientes.append(cliente)
 
         print(f"Cliente registrado con ID {self.next_cliente_id}")
-
         self.next_cliente_id += 1
 
     def crear_pedido(self):
@@ -138,7 +185,7 @@ class Restaurante:
 
         self.mostrar_clientes()
 
-        id_cliente = int(input("\nID Cliente: "))
+        id_cliente = self.validador.leer_entero_min("\nID Cliente: ", 1)
 
         cliente = self.buscar_cliente(id_cliente)
 
@@ -150,15 +197,12 @@ class Restaurante:
         self.pedidos.append(pedido)
 
         print(f"Pedido #{self.next_pedido_id} creado para {cliente.nombre}")
-
         self.next_pedido_id += 1
 
         while True:
             self.mostrar_menu()
 
-            id_producto = int(
-                input("\nIngrese ID del producto (0 para terminar): ")
-            )
+            id_producto = self.validador.leer_entero("\nID producto (0 para salir): ")
 
             if id_producto == 0:
                 break
@@ -166,18 +210,16 @@ class Restaurante:
             producto = self.buscar_producto(id_producto)
 
             if producto is None:
-                print("ID invalido.")
+                print("Producto invalido.")
                 continue
 
-            cantidad = int(input(f"Cantidad de {producto.nombre}: "))
-
-            if cantidad <= 0:
-                print("Cantidad invalida.")
-                continue
+            cantidad = self.validador.leer_entero_min(
+                f"Cantidad de {producto.nombre}: ",
+                1
+            )
 
             pedido.agregar_producto(producto, cantidad)
-
-            print(f"Agregado: {producto.nombre} x{cantidad}")
+            print("Producto agregado.")
 
         pedido.mostrar()
 
@@ -204,7 +246,7 @@ class Restaurante:
             print("No existen pedidos.")
             return
 
-        id_pedido = int(input("ID Pedido: "))
+        id_pedido = self.validador.leer_entero_min("ID Pedido: ", 1)
 
         pedido = self.buscar_pedido(id_pedido)
 
@@ -215,7 +257,7 @@ class Restaurante:
         pedido.mostrar()
 
     def mostrar_clientes(self):
-        self.separador("CLIENTES REGISTRADOS")
+        self.separador("CLIENTES")
 
         if not self.clientes:
             print("No existen clientes.")
@@ -225,7 +267,7 @@ class Restaurante:
             cliente.mostrar()
 
     def mostrar_todos_pedidos(self):
-        self.separador("TODOS LOS PEDIDOS")
+        self.separador("PEDIDOS")
 
         if not self.pedidos:
             print("No existen pedidos.")
@@ -252,7 +294,7 @@ def main():
     while True:
         mostrar_menu_principal()
 
-        opcion = int(input("Opcion: "))
+        opcion = restaurante.validador.leer_entero_min("Opcion: ", 1)
 
         if opcion == 1:
             restaurante.registrar_cliente()
